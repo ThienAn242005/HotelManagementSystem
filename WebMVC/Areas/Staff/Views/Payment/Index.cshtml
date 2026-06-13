@@ -1,0 +1,65 @@
+﻿@model IEnumerable<Application.DTOs.InvoiceDto>
+@{
+	Layout = "_StaffLayout";
+	ViewData["Title"] = "Thu ngân & Thanh toán";
+}
+
+<div class="container-fluid mt-4">
+	<div class="card shadow-sm border-0">
+		<div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+			<h5 class="text-primary m-0 fw-bold"><i class="fa-solid fa-cash-register me-2"></i>Quản lý thu ngân</h5>
+		</div>
+		<div class="card-body">
+			<table class="table table-hover align-middle">
+				<thead class="table-light">
+					<tr>
+						<th>Mã Hóa Đơn</th>
+						<th>Khách Hàng</th>
+						<th>Số Tiền</th>
+						<th>Ngày Tạo</th>
+						<th>Trạng Thái</th>
+						<th class="text-center">Thao Tác</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (var item in Model)
+					{
+								<tr>
+									<td>#@item.Id</td>
+									<td>@item.CustomerName</td>
+									<td class="fw-bold text-danger">@item.TotalAmount.ToString("N0") đ</td>
+									<td>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+									<td>
+								@if (item.IsPaid)
+								{
+													<span class="badge bg-success rounded-pill px-3">Đã xong</span>
+								}
+								else
+								{
+													<span class="badge bg-warning text-dark rounded-pill px-3">Chờ thu tiền</span>
+								}
+									</td>
+									<td class="text-center">
+								@if (!item.IsPaid)
+								{
+													<form asp-action="UpdateStatus" method="post" onsubmit="return confirm('Xác nhận khách đã trả đủ tiền?')">
+														<input type="hidden" name="invoiceId" value="@item.Id" />
+														<button type="submit" class="btn btn-sm btn-success">
+															<i class="fa-solid fa-check me-1"></i> Xác nhận thanh toán
+														</button>
+													</form>
+								}
+								else
+								{
+													<button class="btn btn-sm btn-outline-secondary" disabled>
+														<i class="fa-solid fa-file-invoice"></i> Đã in hóa đơn
+													</button>
+								}
+									</td>
+								</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>

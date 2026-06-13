@@ -1,0 +1,112 @@
+﻿@model IEnumerable<Application.DTOs.BookingDto>
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "Lịch sử đặt phòng";
+    var currencyFormat = "N0";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fa-solid fa-clock-rotate-left me-2"></i>Chuyến đi của tôi</h2>
+        <a asp-area="Customer" asp-controller="Room" asp-action="Index" class="btn btn-outline-primary btn-sm">
+            <i class="fa-solid fa-plus me-1"></i>Đặt thêm phòng
+        </a>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+            <div class="text-center py-5 border rounded bg-light">
+                <i class="fa-solid fa-calendar-xmark fs-1 text-muted mb-3"></i>
+                <p class="text-muted">Bạn chưa có đơn đặt phòng nào.</p>
+                <a asp-area="Customer" asp-controller="Room" asp-action="Index" class="btn btn-primary">Khám phá phòng ngay</a>
+            </div>
+    }
+    else
+    {
+            <div class="table-responsive shadow-sm rounded">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-3">Mã đơn</th>
+                            <th>Thông tin phòng</th>
+                            <th>Thời gian</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model)
+                    {
+                                <tr>
+                                    <td class="ps-3 fw-bold">#@item.Id</td>
+                                    <td>
+                                        <span class="d-block fw-bold text-uppercase">@item.RoomNumber</span>
+                                        <small class="text-muted">@item.RoomType</small>
+                                    </td>
+                                    <td>
+                                        <div class="small">
+                                            <i class="fa-solid fa-sign-in-alt text-success me-1"></i>@item.CheckinDate.ToString("dd/MM/yyyy")
+                                        </div>
+                                        <div class="small">
+                                            <i class="fa-solid fa-sign-out-alt text-danger me-1"></i>@item.CheckoutDate.ToString("dd/MM/yyyy")
+                                        </div>
+                                    </td>
+                                    <td class="text-end text-danger fw-bold">
+                                @item.TotalAmount.ToString(currencyFormat) đ
+                                    </td>
+                                    <td class="text-center">
+                                @if (item.IsPaid)
+                                {
+                                                <span class="badge bg-success rounded-pill px-3">
+                                                    <i class="fa-solid fa-check-circle me-1"></i>Đã thanh toán
+                                                </span>
+                                }
+                                else if (item.Status == Domain.Enums.BookingStatus.Confirmed)
+                                {
+                                                <span class="badge bg-info text-dark rounded-pill px-3">
+                                                    <i class="fa-solid fa-file-invoice-dollar me-1"></i>Chờ thanh toán
+                                                </span>
+                                }
+                                else if (item.Status == Domain.Enums.BookingStatus.Pending)
+                                {
+                                                <span class="badge bg-warning text-dark rounded-pill px-3">
+                                                    <i class="fa-solid fa-spinner fa-spin me-1"></i>Đang duyệt
+                                                </span>
+                                }
+                                else
+                                {
+                                                <span class="badge bg-secondary rounded-pill px-3">@item.Status</span>
+                                }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex gap-2 justify-content-center">
+                                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-light border" title="Chi tiết">
+                                                <i class="fa-solid fa-eye text-primary"></i>
+                                            </a>
+
+                                    @if (!item.IsPaid && item.Status == Domain.Enums.BookingStatus.Confirmed)
+                                    {
+                                        var targetInvoiceId = item.InvoiceId > 0 ? item.InvoiceId : item.UnpaidInvoiceId;
+
+                                        if (targetInvoiceId > 0)
+                                        {
+                                                            <a asp-area="Customer" asp-controller="Payment" asp-action="CreatePayment" asp-route-invoiceId="@targetInvoiceId"
+                                                               class="btn btn-sm btn-success shadow-sm">
+                                                                <i class="fa-solid fa-credit-card me-1"></i>Thanh toán ngay
+                                                            </a>
+                                        }
+                                        else
+                                        {
+                                                            <span class="text-muted small italic text-decoration-underline">Đang tạo HĐ...</span>
+                                        }
+                                    }
+                                        </div>
+                                    </td>
+                                </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+    }
+</div>

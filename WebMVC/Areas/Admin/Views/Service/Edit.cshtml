@@ -1,0 +1,68 @@
+﻿@model Application.DTOs.ServiceDto
+
+@{
+    ViewData["Title"] = "Chỉnh sửa dịch vụ";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Chỉnh sửa dịch vụ: @Model.ServiceName</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="Id" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="ServiceName" class="form-label fw-bold">Tên dịch vụ</label>
+                            <input asp-for="ServiceName" class="form-control" />
+                            <span asp-validation-for="ServiceName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Price" class="form-label fw-bold">Đơn giá (VNĐ)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">₫</span>
+                                    <input asp-for="Price" type="number" class="form-control" />
+                                </div>
+                                <span asp-validation-for="Price" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <div class="form-check form-switch mb-2">
+                                    <input asp-for="IsActive" class="form-check-input" type="checkbox">
+                                    <label class="form-check-label fw-bold" asp-for="IsActive">Trạng thái hoạt động</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-warning px-5 fw-bold">
+                                <i class="fas fa-sync-alt me-1"></i> Cập nhật thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-3 text-center small text-muted">
+                Dữ liệu được tạo vào: @(Model.Id > 0 ? "Thông tin từ hệ thống" : "N/A")
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,185 @@
+﻿@model Application.DTOs.BookingDto
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "Chi tiết đặt phòng";
+
+    var currencyFormat = "N0";
+    var dateFormat = "dd/MM/yyyy";
+
+    var duration = (Model.CheckoutDate.Date - Model.CheckinDate.Date).Days;
+    if (duration <= 0) duration = 1;
+
+    var serviceTotal = Model.BookingServices?.Sum(x => x.Price * x.Quantity) ?? 0;
+    var roomTotal = Model.TotalAmount - serviceTotal;
+
+    var isPaid = Model.IsPaid;
+    var isConfirmed = Model.Status == Domain.Enums.BookingStatus.Confirmed;
+}
+
+<section class="booking-hero"
+         style="background:url('https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;">
+    <div class="container">
+        <div class="booking-hero-box text-white">
+            <h2 class="fw-black mb-1">Chi tiết đặt phòng</h2>
+            <p class="mb-0 opacity-75">Mã đặt phòng #@Model.Id</p>
+        </div>
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row g-4">
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4 h-100">
+                <div class="card-body p-4">
+
+                    <div class="text-center mb-4">
+                        <span class="badge bg-dark rounded-pill px-3 py-2 mb-2">Hóa đơn</span>
+                        <h4 class="fw-black mb-0">Phòng @Model.RoomNumber</h4>
+                    </div>
+
+                    <div class="price-row">
+                        <span>Tiền phòng (@duration đêm)</span>
+                        <span>@roomTotal.ToString(currencyFormat) đ</span>
+                    </div>
+
+                    <div class="price-row">
+                        <span>Dịch vụ phát sinh</span>
+                        <span>@serviceTotal.ToString(currencyFormat) đ</span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <strong class="text-uppercase">Tổng tiền</strong>
+                        <h3 class="fw-black text-primary mb-0">
+                            @Model.TotalAmount.ToString(currencyFormat) đ
+                        </h3>
+                    </div>
+
+                    @if (isPaid)
+                    {
+                            <div class="alert alert-success text-center rounded-3 mb-0">
+                                Đã thanh toán thành công
+                            </div>
+                    }
+                    else if (isConfirmed && Model.InvoiceId > 0)
+                    {
+                            <a asp-area="Customer"
+                               asp-controller="Payment"
+                               asp-action="CreatePayment"
+                               asp-route-invoiceId="@Model.InvoiceId"
+                               class="btn btn-dark btn-lg w-100 fw-bold rounded-3">
+                                THANH TOÁN VNPAY
+                            </a>
+                            <p class="text-center text-muted small mt-2">
+                                Chuyển hướng đến cổng thanh toán VNPay
+                            </p>
+                    }
+                    else if (Model.Status == Domain.Enums.BookingStatus.Pending)
+                    {
+                            <div class="alert alert-warning text-center rounded-3 mb-0">
+                                Đang chờ xác nhận từ hệ thống
+                            </div>
+                    }
+                    else
+                    {
+                            <div class="alert alert-danger text-center rounded-3 mb-0">
+                                Trạng thái: @Model.Status
+                            </div>
+                    }
+
+                </div>
+
+                <div class="card-footer bg-light text-center rounded-bottom-4">
+                    <small class="text-muted fw-semibold">
+                        @Model.CheckinDate.ToString(dateFormat)
+                        →
+                        @Model.CheckoutDate.ToString(dateFormat)
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-lg rounded-4 h-100">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center rounded-top-4">
+                    <h5 class="mb-0 fw-bold">Dịch vụ kèm theo</h5>
+
+                    @if (!isPaid && Model.Status != Domain.Enums.BookingStatus.Cancelled)
+                    {
+                            <a asp-controller="Service"
+                               asp-action="OrderService"
+                               asp-route-bookingId="@Model.Id"
+                               class="btn btn-warning btn-sm fw-bold">
+                                Thêm dịch vụ
+                            </a>
+                    }
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Dịch vụ</th>
+                                    <th class="text-center">SL</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end pe-4">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.BookingServices != null && Model.BookingServices.Any())
+                                {
+                                    foreach (var s in Model.BookingServices)
+                                    {
+                                                <tr>
+                                                    <td class="ps-4 fw-semibold">@s.ServiceName</td>
+                                                    <td class="text-center">@s.Quantity</td>
+                                                    <td class="text-end">@s.Price.ToString(currencyFormat)</td>
+                                                    <td class="text-end pe-4 fw-bold">
+                                                @((s.Price * s.Quantity).ToString(currencyFormat)) đ
+                                                    </td>
+                                                </tr>
+                                    }
+                                }
+                                else
+                                {
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-5">
+                                                Chưa có dịch vụ nào
+                                            </td>
+                                        </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+.booking-hero {
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+}
+.booking-hero-box {
+    max-width: 520px;
+    background: rgba(0,0,0,.45);
+    padding: 24px 32px;
+    border-radius: 24px;
+}
+.fw-black {
+    font-weight: 900;
+}
+.price-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-weight: 500;
+}
+</style>

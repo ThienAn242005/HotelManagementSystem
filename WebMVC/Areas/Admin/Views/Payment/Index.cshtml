@@ -1,0 +1,87 @@
+﻿@model IEnumerable<Application.DTOs.PaymentDto>
+@{
+    ViewData["Title"] = "Lịch sử Thanh toán";
+}
+
+<div class="container-fluid px-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-file-invoice-dollar me-2"></i>Lịch sử Thanh toán</h1>
+        <a asp-action="Trash" class="btn btn-outline-secondary btn-sm shadow-sm">
+            <i class="fas fa-history me-1"></i> Giao dịch đã hủy
+        </a>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-3">Mã GD</th>
+                            <th>Mã Hóa đơn</th>
+                            <th>Số tiền</th>
+                            <th>Phương thức</th>
+                            <th>Chi tiết giao dịch</th>
+                            <th>Ngày thanh toán</th>
+                            <th class="text-center">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                                <tr>
+                                    <td class="ps-3 fw-bold">#PAY-@item.Id</td>
+                                    <td>
+                                        <a asp-controller="Invoice" asp-action="Details" asp-route-id="@item.InvoiceId" class="text-decoration-none fw-bold">
+                                            #INV-@item.InvoiceId
+                                        </a>
+                                    </td>
+                                    <td class="fw-bold text-success">@item.Amount.ToString("N0") đ</td>
+                                    <td>
+                                    @if (item.PaymentMethod != null && item.PaymentMethod.ToUpper() == "VNPAY")
+                                    {
+                                                <span class="badge bg-info text-dark border">
+                                                    <i class="fas fa-university me-1"></i> Chuyển khoản (VNPay)
+                                                </span>
+                                    }
+                                    else
+                                    {
+                                                <span class="badge bg-light text-dark border">
+                                                    <i class="fas fa-money-bill-wave text-success me-1"></i> Tiền mặt
+                                                </span>
+                                    }
+                                    </td>
+                                    <td>
+                                        <small class="text-muted d-block" style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                        @(item.TransactionId ?? "---")
+                                        </small>
+                                    </td>
+                                    <td>@item.PaymentDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-center">
+                                    @if (item.IsSuccess)
+                                    {
+                                                <span class="badge rounded-pill bg-success-subtle text-success border border-success px-3">
+                                                    <i class="fas fa-check-circle me-1"></i> Thành công
+                                                </span>
+                                    }
+                                    else
+                                    {
+                                                <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger px-3">
+                                                    <i class="fas fa-times-circle me-1"></i> Thất bại
+                                                </span>
+                                    }
+                                    </td>
+                                </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-success-subtle { background-color: #d1e7dd; }
+    .bg-danger-subtle { background-color: #f8d7da; }
+    .table thead th { border: none; }
+</style>

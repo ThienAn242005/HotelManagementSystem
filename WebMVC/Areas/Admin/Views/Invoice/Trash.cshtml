@@ -1,0 +1,31 @@
+﻿@model IEnumerable<Application.DTOs.InvoiceDto>
+
+<div class="container mt-4">
+    <h3 class="text-danger border-bottom pb-2">Hóa đơn đã hủy (Trash)</h3>
+    <table class="table table-sm mt-3">
+        <thead>
+            <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Tổng tiền</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                    <tr>
+                        <td>#@item.Id</td>
+                        <td>@item.CustomerName</td>
+                        <td>@item.TotalAmount.ToString("N0")</td>
+                        <td>
+                            <form asp-action="Restore" asp-route-id="@item.Id" method="post">
+                                <button class="btn btn-sm btn-success">Khôi phục</button>
+                            </form>
+                        </td>
+                    </tr>
+            }
+        </tbody>
+    </table>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+</div>

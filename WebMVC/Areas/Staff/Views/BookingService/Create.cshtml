@@ -1,0 +1,47 @@
+﻿@model IEnumerable<Application.DTOs.ServiceDto>
+@{
+    ViewData["Title"] = "Thêm dịch vụ cho booking";
+    var bookingId = (int)ViewBag.BookingId;
+}
+
+<h4 class="mb-4">Thêm dịch vụ</h4>
+
+<table class="table table-bordered align-middle">
+    <thead>
+        <tr>
+            <th>Dịch vụ</th>
+            <th>Giá</th>
+            <th width="180">Số lượng</th>
+            <th width="150"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.ServiceName</td>
+                <td class="text-primary fw-bold">
+                    @s.Price.ToString("N0") đ
+                </td>
+                <td>
+                    <form asp-action="Create" method="post" class="d-flex gap-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="bookingId" value="@bookingId" />
+                        <input type="hidden" name="serviceId" value="@s.Id" />
+
+                        <input type="number"
+                               name="quantity"
+                               class="form-control"
+                               min="1"
+                               value="1" />
+
+                        <button class="btn btn-success">
+                            Thêm
+                        </button>
+                    </form>
+                </td>
+                <td></td>
+            </tr>
+        }
+    </tbody>
+</table>

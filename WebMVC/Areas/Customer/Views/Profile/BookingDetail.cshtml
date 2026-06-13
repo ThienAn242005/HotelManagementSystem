@@ -1,0 +1,126 @@
+﻿@model Application.DTOs.BookingDto
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "Chi tiết đặt phòng";
+    var currencyFormat = "N0";
+    var dateFormat = "dd/MM/yyyy";
+
+    var duration = (Model.CheckoutDate.Date - Model.CheckinDate.Date).Days;
+    if (duration <= 0) duration = 1;
+
+    var serviceTotal = Model.BookingServices?.Sum(bs => bs.Price * bs.Quantity) ?? 0;
+    var roomTotal = Model.TotalAmount - serviceTotal;
+
+    var isPaid = Model.IsPaid;
+    var isConfirmed = Model.Status == Domain.Enums.BookingStatus.Confirmed;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Hóa đơn #@Model.Id</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tiền phòng (@duration đêm):</span>
+                        <span>@roomTotal.ToString(currencyFormat) đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Dịch vụ phát sinh:</span>
+                        <span>@serviceTotal.ToString(currencyFormat) đ</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <strong class="text-uppercase">Tổng tiền:</strong>
+                        <h4 class="text-danger mb-0">@Model.TotalAmount.ToString(currencyFormat) đ</h4>
+                    </div>
+
+                    @if (isPaid)
+                    {
+                            <div class="alert alert-success text-center mb-0">
+                                <i class="fa-solid fa-circle-check me-2"></i>Đã thanh toán thành công
+                            </div>
+                    }
+                    else if (isConfirmed && Model.InvoiceId > 0)
+                    {
+                            <a asp-area="Customer" asp-controller="Payment" asp-action="CreatePayment" asp-route-invoiceId="@Model.InvoiceId" 
+                               class="btn btn-success btn-lg w-100 fw-bold shadow">
+                                <i class="fa-solid fa-credit-card me-2"></i>THANH TOÁN VNPAY
+                            </a>
+                            <p class="text-center text-muted mt-2 small">Nhấn để chuyển sang cổng thanh toán VNPay</p>
+                    }
+                    else if (Model.Status == Domain.Enums.BookingStatus.Pending)
+                    {
+                            <div class="alert alert-warning text-center mb-0">
+                                <i class="fa-solid fa-clock me-2"></i>Chờ Staff xác nhận đơn để thanh toán
+                            </div>
+                    }
+                    else
+                    {
+                            <div class="alert alert-danger text-center mb-0">
+                                Trạng thái: @Model.Status
+                            </div>
+                    }
+                </div>
+                <div class="card-footer bg-light text-center">
+                    <small class="text-muted text-uppercase fw-bold">
+                        Lưu trú: @Model.CheckinDate.ToString(dateFormat) <i class="fa-solid fa-arrow-right mx-2"></i> @Model.CheckoutDate.ToString(dateFormat)
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fa-solid fa-concierge-bell me-2"></i>Dịch vụ chi tiết</h5>
+
+                    @if (!isPaid && Model.Status != Domain.Enums.BookingStatus.Cancelled)
+                    {
+                            <a asp-controller="Service" asp-action="OrderService" asp-route-bookingId="@Model.Id" class="btn btn-sm btn-warning">
+                                <i class="fa-solid fa-plus me-1"></i>Thêm dịch vụ
+                            </a>
+                    }
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">Tên dịch vụ</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end pe-3">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.BookingServices != null && Model.BookingServices.Any())
+                                {
+                                    foreach (var bs in Model.BookingServices)
+                                    {
+                                                <tr>
+                                                    <td class="ps-3">@bs.ServiceName</td>
+                                                    <td class="text-center">@bs.Quantity</td>
+                                                    <td class="text-end">@bs.Price.ToString(currencyFormat)</td>
+                                                    <td class="text-end pe-3 fw-bold">@((bs.Price * bs.Quantity).ToString(currencyFormat)) đ</td>
+                                                </tr>
+                                    }
+                                }
+                                else
+                                {
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-5">
+                                                Chưa có dịch vụ nào kèm theo.
+                                            </td>
+                                        </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,42 @@
+﻿@model Application.DTOs.PaymentDto
+
+<div class="container mt-4">
+    <div class="card shadow col-md-6 mx-auto border-0">
+        <div class="card-header bg-dark text-white text-center py-3">
+            <h5 class="mb-0">XÁC NHẬN THANH TOÁN</h5>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Process" method="post">
+                <input type="hidden" asp-for="InvoiceId" />
+
+                <div class="text-center mb-4">
+                    <h6 class="text-muted">Số tiền cần thanh toán</h6>
+                    <h2 class="text-danger fw-bold">@Model.Amount.ToString("N0") VNĐ</h2>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Chọn phương thức thanh toán</label>
+                    <div class="d-flex justify-content-around mt-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="CASH" checked>
+                            <label class="form-check-label">Tiền mặt</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="VNPAY">
+                            <label class="form-check-label text-primary fw-bold">Cổng VNPay</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info small">
+                    <i class="fas fa-info-circle"></i> Nếu chọn VNPay, hệ thống sẽ chuyển bạn sang trang thanh toán của ngân hàng.
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">Xác nhận thanh toán</button>
+                    <a asp-controller="Invoice" asp-action="Index" class="btn btn-light border">Hủy giao dịch</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

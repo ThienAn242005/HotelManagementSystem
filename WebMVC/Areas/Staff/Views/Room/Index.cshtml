@@ -1,0 +1,152 @@
+﻿@using Domain.Enums
+@model IEnumerable<Application.DTOs.RoomDto>
+
+@{
+    Layout = "_StaffLayout";
+    ViewData["Title"] = "Sơ đồ trạng thái phòng";
+}
+
+<div class="container-fluid mt-3">
+    <div class="row mb-4 shadow-sm p-3 bg-white rounded align-items-center sticky-top z-3">
+        <div class="col-md-5">
+            <h4 class="mb-0 text-navy">
+                <i class="fa-solid fa-layer-group me-2"></i>Sơ đồ phòng thời gian thực
+            </h4>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var room in Model)
+        {
+            var badgeClass = room.Status switch
+            {
+                RoomStatus.Available => "bg-success",
+                RoomStatus.Booked => "bg-danger",
+                RoomStatus.Cleaning => "bg-warning text-dark",
+                RoomStatus.Maintenance => "bg-secondary",
+                _ => "bg-secondary"
+            };
+
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="card h-100 border-0 shadow-sm room-card">
+                        <div class="card-body text-center p-4 d-flex flex-column">
+
+                            <div class="display-6 mb-2">
+                            @if (room.Status == RoomStatus.Available)
+                            {
+                                        <i class="fa-solid fa-door-open text-success"></i>
+                            }
+                            else if (room.Status == RoomStatus.Booked)
+                            {
+                                        <i class="fa-solid fa-user-check text-danger"></i>
+                            }
+                            else if (room.Status == RoomStatus.Cleaning)
+                            {
+                                        <i class="fa-solid fa-broom text-warning"></i>
+                            }
+                            else
+                            {
+                                        <i class="fa-solid fa-screwdriver-wrench text-secondary"></i>
+                            }
+                            </div>
+
+                            <h5 class="fw-bold mb-0">Phòng @room.RoomNumber</h5>
+                            <p class="text-muted small">@room.RoomType</p>
+
+                            <div class="border rounded bg-light py-2 my-2">
+                            @if (room.Status == RoomStatus.Booked)
+                            {
+                                        <div class="small fw-bold text-dark text-truncate">
+                                            <i class="fa-solid fa-circle-user me-1 text-primary"></i>
+                                    @(room.LastCustomerName ?? "Khách đặt")
+                                        </div>
+                                        <div class="small text-muted">
+                                            <i class="fa-solid fa-calendar-days me-1"></i>
+                                            Trả: @room.LastCheckoutDate?.ToString("dd/MM HH:mm")
+                                        </div>
+                            }
+                            else
+                            {
+                                        <div class="small text-muted fst-italic">Sẵn sàng đón khách</div>
+                            }
+                            </div>
+
+                            <span class="badge @badgeClass px-3 py-2 my-2">@room.Status</span>
+
+                            <div class="mt-auto d-grid gap-2">
+
+                            @if (room.Status == RoomStatus.Available)
+                            {
+                                        <a asp-area="Staff"
+                                           asp-controller="Booking"
+                                           asp-action="Create"
+                                           asp-route-roomId="@room.Id"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="fa-solid fa-plus me-1"></i> Đặt phòng
+                                        </a>
+                            }
+
+                            @if (room.Status == RoomStatus.Booked && room.CurrentBookingId != null)
+                            {
+                                @if (room.CurrentBookingStatus == BookingStatus.Confirmed)
+                                {
+                                                <form asp-area="Staff"
+                                                      asp-controller="Booking"
+                                                      asp-action="CheckIn"
+                                                      method="post">
+                                                    <input type="hidden" name="id" value="@room.CurrentBookingId" />
+                                                    <button class="btn btn-sm btn-success w-100">
+                                                        <i class="fa-solid fa-right-to-bracket me-1"></i> Check-in
+                                                    </button>
+                                                </form>
+                                }
+
+                                @if (room.CurrentBookingStatus == BookingStatus.CheckedIn)
+                                {
+                                                <a asp-area="Staff"
+                                                   asp-controller="BookingService"
+                                                   asp-action="Create"
+                                                   asp-route-bookingId="@room.CurrentBookingId"
+                                                   class="btn btn-sm btn-info">
+                                                    <i class="fa-solid fa-concierge-bell me-1"></i> Thêm dịch vụ
+                                                </a>
+
+                                                <form asp-area="Staff"
+                                                      asp-controller="Booking"
+                                                      asp-action="CheckOut"
+                                                      method="post">
+                                                    <input type="hidden" name="id" value="@room.CurrentBookingId" />
+                                                    <button class="btn btn-sm btn-danger w-100">
+                                                        <i class="fa-solid fa-file-invoice-dollar me-1"></i> Check-out
+                                                    </button>
+                                                </form>
+                                }
+                            }
+
+                                <form asp-area="Staff"
+                                      asp-controller="Room"
+                                      asp-action="ChangeStatus"
+                                      method="post">
+                                    <input type="hidden" name="id" value="@room.Id" />
+                                    <select name="newStatus" class="form-select form-select-sm" onchange="this.form.submit()">
+                                        <option disabled selected>Đổi trạng thái phòng</option>
+                                        <option value="@RoomStatus.Available">Sẵn sàng</option>
+                                        <option value="@RoomStatus.Booked">Có khách</option>
+                                        <option value="@RoomStatus.Cleaning">Đang dọn</option>
+                                        <option value="@RoomStatus.Maintenance">Bảo trì</option>
+                                    </select>
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        }
+    </div>
+</div>
+
+<style>
+    .text-navy { color: #1a237e; }
+    .room-card { transition: .25s ease; }
+    .room-card:hover { transform: translateY(-6px); }
+</style>

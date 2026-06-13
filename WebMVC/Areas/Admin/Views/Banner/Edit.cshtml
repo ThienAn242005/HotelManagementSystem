@@ -1,0 +1,42 @@
+﻿@model Application.DTOs.BannerDto
+@using Domain.Enums
+
+<h2>Cập nhật Banner</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label>Tiêu đề</label>
+        <input asp-for="Title" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Mô tả</label>
+        <input asp-for="Subtitle" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Hình ảnh (URL)</label>
+        <input asp-for="Image" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Vị trí</label>
+        @Html.DropDownListFor(
+                     m => m.Position,
+                     Html.GetEnumSelectList<BannerPosition>(),
+                     "-- Chọn vị trí --",
+                     new { @class = "form-control" }
+                 )
+    </div>
+
+    <div class="mb-3">
+        <label>
+            <input asp-for="IsActive" /> Hiển thị
+        </label>
+    </div>
+
+    <button class="btn btn-primary">Cập nhật</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>

@@ -1,0 +1,58 @@
+﻿@model IEnumerable<Application.DTOs.InvoiceDto>
+
+<div class="container-fluid px-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Quản lý Hóa đơn</h1>
+        <div>
+            <a asp-action="Create" class="btn btn-primary"><i class="fas fa-file-invoice-dollar me-1"></i> Xuất hóa đơn mới</a>
+            <a asp-action="Trash" class="btn btn-outline-secondary"><i class="fas fa-trash-alt"></i> Hóa đơn đã hủy</a>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Mã HD</th>
+                        <th>Khách hàng</th>
+                        <th>Phòng</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày thanh toán</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                            <tr>
+                                <td>#INV-@item.Id</td>
+                                <td><i class="fas fa-user me-1 text-muted"></i>@item.CustomerName</td>
+                                <td><span class="badge bg-info text-dark">P.@item.RoomNumber</span></td>
+                                <td class="fw-bold text-danger">@item.TotalAmount.ToString("N0") đ</td>
+                                <td>
+                                @if (item.IsPaid)
+                                {
+                                            <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Đã thanh toán</span>
+                                }
+                                else
+                                {
+                                            <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Chờ thanh toán</span>
+                                }
+                                </td>
+                                <td>@(item.PaidDate?.ToString("dd/MM/yyyy HH:mm") ?? "---")</td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-light border"><i class="fas fa-eye"></i></a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bạn muốn hủy hóa đơn này?')">
+                                        <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

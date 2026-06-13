@@ -1,0 +1,44 @@
+﻿@model IEnumerable<Application.DTOs.ServiceDto>
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Quản lý Dịch vụ</h1>
+    <div class="mb-4 d-flex justify-content-between">
+        <a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus"></i> Thêm dịch vụ</a>
+        <a asp-action="Trash" class="btn btn-outline-secondary"><i class="fas fa-trash"></i> Thùng rác</a>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Tên dịch vụ</th>
+                        <th>Đơn giá</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                            <tr>
+                                <td>@item.ServiceName</td>
+                                <td>@item.Price.ToString("N0") VNĐ</td>
+                                <td>
+                                    <span class="badge @(item.IsActive ? "bg-success" : "bg-danger")">
+                                    @(item.IsActive ? "Đang chạy" : "Tạm dừng")
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Sửa</a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Cho vào thùng rác nhé?')">
+                                        <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                    </form>
+                                </td>
+                            </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

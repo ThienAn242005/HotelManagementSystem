@@ -1,0 +1,109 @@
+﻿@model List<Application.DTOs.BookingDto>
+@{
+    Layout = "_StaffLayout";
+    ViewData["Title"] = "Quản lý đặt phòng";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-navy"><i class="fa-solid fa-calendar-check me-2"></i>Danh sách đặt phòng</h2>
+    <a asp-area="Staff" asp-controller="Booking" asp-action="Create" class="btn btn-primary shadow">
+        <i class="fa-solid fa-plus me-2"></i>Tạo đặt phòng mới
+    </a>
+</div>
+
+<div class="card shadow border-0">
+    <div class="card-body p-0"> @* P-0 để bảng tràn viền nhìn hiện đại hơn *@
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>Phòng</th>
+                        <th>Thời gian lưu trú</th>
+                        <th>Tổng tiền</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                            <tr>
+                                <td class="ps-4 fw-bold text-primary">#@item.Id</td>
+                                <td>
+                                    <div class="fw-bold">@item.CustomerName</div>
+                                    <small class="text-muted">@item.CustomerPhone</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info text-dark">Phòng @item.RoomNumber</span>
+                                </td>
+                                <td>
+                                    <div class="small"><strong>Nhận:</strong> @item.CheckinDate.ToString("dd/MM/yyyy")</div>
+                                    <div class="small"><strong>Trả:</strong> @item.CheckoutDate.ToString("dd/MM/yyyy")</div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-danger">@item.TotalAmount.ToString("N0") đ</div>
+                                @if (item.IsPaid)
+                                {
+                                            <small class="badge bg-success-subtle text-success" style="font-size: 0.7rem;">Đã thanh toán</small>
+                                }
+                                else
+                                {
+                                            <small class="badge bg-danger-subtle text-danger" style="font-size: 0.7rem;">Chưa thanh toán</small>
+                                }
+                                </td>
+                                <td class="text-center">
+                                @switch (item.Status)
+                                {
+                                    case Domain.Enums.BookingStatus.Pending:
+                                                    <span class="badge rounded-pill bg-warning text-dark">Chờ duyệt</span>
+                                        break;
+                                    case Domain.Enums.BookingStatus.Confirmed:
+                                                    <span class="badge rounded-pill bg-success">Đã xác nhận</span>
+                                        break;
+                                    case Domain.Enums.BookingStatus.Cancelled:
+                                                    <span class="badge rounded-pill bg-danger">Đã hủy</span>
+                                        break;
+                                    case Domain.Enums.BookingStatus.CheckedOut:
+                                                    <span class="badge rounded-pill bg-info text-dark">Hoàn thành</span>
+                                        break;
+                                    default:
+                                                    <span class="badge rounded-pill bg-secondary">@item.Status</span>
+                                        break;
+                                }
+                                </td>
+                                <td class="text-center pe-4">
+                                    <div class="btn-group">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Chi tiết">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+
+                                    @if (item.Status == Domain.Enums.BookingStatus.Pending)
+                                    {
+                                                <form asp-action="Approve" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Duyệt đơn">
+                                                        <i class="fa-solid fa-check"></i>
+                                                    </button>
+                                                </form>
+                                    }
+
+                                    @if (!item.IsPaid && item.Status != Domain.Enums.BookingStatus.Cancelled)
+                                    {
+                                                <form asp-action="ConfirmPayment" asp-route-bookingId="@item.Id" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-warning" title="Xác nhận tiền mặt">
+                                                        <i class="fa-solid fa-money-bill-1-wave"></i>
+                                                    </button>
+                                                </form>
+                                    }
+                                    </div>
+                                </td>
+                            </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,51 @@
+﻿@model IEnumerable<Application.DTOs.StaffDto>
+
+<h2>Thùng rác - Nhân viên đã ẩn</h2>
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách chính</a>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã NV</th>
+            <th>Họ và Tên</th>
+            <th>Số điện thoại</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            int index = 1;
+            foreach (var staff in Model)
+            {
+                        <tr>
+                            <td>@index</td>
+                            <td>@staff.StaffCode</td>
+                            <td>@staff.FullName</td>
+                            <td>@staff.PhoneNumber</td>
+                            <td>
+                                <div class="d-flex">
+                                    <form asp-action="Restore" asp-route-id="@staff.Id" method="post">
+                                        <button type="submit" class="btn btn-sm btn-success mr-2">Khôi phục</button>
+                                    </form>
+                                    <form asp-action="HardDelete" asp-route-id="@staff.Id" method="post" onsubmit="return confirm('Xóa vĩnh viễn?')">
+                                        <button type="submit" class="btn btn-sm btn-danger">Xóa sạch</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                index++;
+            }
+        }
+        else
+        {
+                <tr>
+                    <td colspan="5" class="text-center">Thùng rác trống</td>
+                </tr>
+        }
+    </tbody>
+</table>

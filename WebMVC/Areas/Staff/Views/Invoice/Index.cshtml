@@ -1,0 +1,53 @@
+﻿@model IEnumerable<Application.DTOs.InvoiceDto>
+@{
+    Layout = "_StaffLayout";
+    ViewData["Title"] = "Quản lý hóa đơn";
+}
+
+<div class="card shadow border-0 mt-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="m-0 font-weight-bold text-primary">
+            <i class="fa-solid fa-file-invoice-dollar me-2"></i>Danh sách hóa đơn
+        </h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Mã HĐ</th>
+                    <th>Khách hàng</th> <th>Mã Đặt phòng</th>
+                    <th>Tổng tiền</th>
+                    <th>Ngày tạo</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                        <tr>
+                            <td>#@item.Id</td>
+                            <td class="fw-bold">@item.CustomerName</td> <td>@item.BookingId</td>
+                            <td class="text-danger fw-bold">@item.TotalAmount.ToString("N0") đ</td>
+                            <td>@item.CreatedAt.ToString("dd/MM/yyyy")</td>
+                            <td>
+                            @if (item.IsPaid)
+                            {
+                                        <span class="badge bg-success">Đã thanh toán</span>
+                            }
+                            else
+                            {
+                                        <span class="badge bg-danger">Chưa thanh toán</span>
+                            }
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

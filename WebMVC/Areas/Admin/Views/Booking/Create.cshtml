@@ -1,0 +1,53 @@
+﻿@model Application.DTOs.BookingDto
+
+<div class="container mt-4">
+    <div class="card shadow col-md-8 mx-auto">
+        <div class="card-header bg-primary text-white"><h4>Đặt phòng mới</h4></div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Khách hàng</label>
+                        <select asp-for="CustomerId" class="form-select" asp-items="ViewBag.Customers">
+                            <option value="">-- Chọn khách --</option>
+                        </select>
+                        <span asp-validation-for="CustomerId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Phòng</label>
+                        <select asp-for="RoomId" class="form-select" asp-items="ViewBag.Rooms">
+                            <option value="">-- Chọn phòng --</option>
+                        </select>
+                        <span asp-validation-for="RoomId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Ngày đến</label>
+                        <input asp-for="CheckinDate" type="date" class="form-control" />
+                        <span asp-validation-for="CheckinDate" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Ngày đi</label>
+                        <input asp-for="CheckoutDate" type="date" class="form-control" />
+                        <span asp-validation-for="CheckoutDate" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Số khách</label>
+                        <input asp-for="NumberOfGuest" type="number" class="form-control" min="1" value="1" />
+                        <span asp-validation-for="NumberOfGuest" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">Xác nhận đặt phòng</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+}

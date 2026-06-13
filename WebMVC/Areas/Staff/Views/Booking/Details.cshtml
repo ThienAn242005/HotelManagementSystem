@@ -1,0 +1,159 @@
+﻿@model Application.DTOs.BookingDto
+@using Domain.Enums
+
+@{
+    Layout = "_StaffLayout";
+    ViewData["Title"] = "Chi tiết booking";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Chi tiết Booking #@Model.Id</h4>
+
+        <a asp-area="Staff"
+           asp-controller="BookingService"
+           asp-action="Create"
+           asp-route-bookingId="@Model.Id"
+           class="btn btn-success">
+            <i class="fa-solid fa-plus"></i> Thêm dịch vụ
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">Thông tin khách hàng</div>
+                <div class="card-body">
+                    <div><b>Tên:</b> @Model.CustomerName</div>
+                    <div><b>SĐT:</b> @Model.CustomerPhone</div>
+                    <div><b>Email:</b> @Model.CustomerEmail</div>
+                    @if (Model.CustomerTier.HasValue)
+                    {
+                            <div><b>Hạng:</b> @Model.CustomerTier</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">Thông tin phòng</div>
+                <div class="card-body">
+                    <div><b>Phòng:</b> @Model.RoomNumber</div>
+                    <div><b>Loại:</b> @Model.RoomType</div>
+                    <div><b>Số khách:</b> @Model.NumberOfGuest</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Thời gian & trạng thái</div>
+        <div class="card-body">
+            <div><b>Check-in:</b> @Model.CheckinDate.ToString("dd/MM/yyyy HH:mm")</div>
+            <div><b>Check-out:</b> @Model.CheckoutDate.ToString("dd/MM/yyyy HH:mm")</div>
+            <div><b>Số đêm:</b> @Model.DaysStay</div>
+            <div class="mt-2">
+                <b>Trạng thái:</b>
+                <span class="badge bg-primary">@Model.Status</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Danh sách dịch vụ</div>
+        <div class="card-body p-0">
+            @if (Model.BookingServices == null || !Model.BookingServices.Any())
+            {
+                    <div class="p-3 text-muted fst-italic">
+                        Chưa có dịch vụ nào
+                    </div>
+            }
+            else
+            {
+                      <table class="table table-bordered mb-0 align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Dịch vụ</th>
+                <th width="120">Giá</th>
+                <th width="100">Số lượng</th>
+                <th width="150">Thành tiền</th>
+                <th width="80" class="text-center">Xóa</th>
+            </tr>
+        </thead>
+        <tbody>
+                        @foreach (var s in Model.BookingServices)
+                        {
+                <tr>
+                    <td>@s.ServiceName</td>
+                    <td>@s.Price.ToString("N0") đ</td>
+                    <td>@s.Quantity</td>
+                    <td class="fw-bold text-primary">@s.Total.ToString("N0") đ</td>
+                    <td class="text-center">
+                                    @if (Model.Status != BookingStatus.CheckedOut)
+                                    {
+                                <form asp-area="Staff"
+                                      asp-controller="BookingService"
+                                      asp-action="Delete"
+                                      method="post"
+                                      onsubmit="return confirm('Xóa dịch vụ này?');">
+                                            @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@s.Id" />
+                                    <input type="hidden" name="bookingId" value="@Model.Id" />
+                                    <button class="btn btn-sm btn-danger">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                                    }
+                    </td>
+                </tr>
+                        }
+        </tbody>
+    </table>
+
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Thanh toán</div>
+        <div class="card-body">
+            <div><b>Tổng tiền:</b> @Model.TotalAmount.ToString("N0") đ</div>
+            <div><b>Đã thanh toán:</b> @(Model.IsPaid ? "Rồi" : "Chưa")</div>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex justify-content-between">
+        <a asp-area="Staff"
+           asp-controller="Booking"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Quay lại
+        </a>
+
+        @if (Model.Status == BookingStatus.Confirmed)
+        {
+                <form asp-area="Staff"
+                      asp-controller="Booking"
+                      asp-action="CheckIn"
+                      method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button class="btn btn-primary">
+                        Check-in
+                    </button>
+                </form>
+        }
+
+        @if (Model.Status == BookingStatus.CheckedIn)
+        {
+                <a asp-area="Staff"
+                   asp-controller="Payment"
+                   asp-action="Checkout"
+                   asp-route-bookingId="@Model.Id"
+                   class="btn btn-danger">
+                    Check-out
+                </a>
+        }
+    </div>
+</div>

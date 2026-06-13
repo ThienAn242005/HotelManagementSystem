@@ -1,0 +1,331 @@
+﻿@model Application.DTOs.CustomerDto
+
+@{
+    ViewData["Title"] = "Cài đặt hồ sơ";
+    var progress = ViewBag.TierProgress ?? 0;
+
+    var tierConfig = Model.Tier switch
+    {
+        Domain.Enums.CustomerTier.Diamond => new { Class = "tier-diamond", Icon = "💎", Label = "DIAMOND ELITE" },
+        Domain.Enums.CustomerTier.VIP => new { Class = "tier-vip", Icon = "🔥", Label = "VIP MEMBER" },
+        Domain.Enums.CustomerTier.Gold => new { Class = "tier-gold", Icon = "🟡", Label = "GOLD MEMBER" },
+        _ => new { Class = "tier-regular", Icon = "⭐", Label = "MEMBER" }
+    };
+}
+
+<div class="container-fluid px-4 mt-5">
+    <div class="row">
+        <div class="col-xl-4 col-lg-5 mb-4">
+            <div class="card border-0 shadow-2xl overflow-hidden @tierConfig.Class" style="border-radius: 2rem; position: relative;">
+                <div class="shine"></div>
+                <div class="card-body p-4 text-center">
+                    <div class="badge-float mb-4">
+                        <span class="tier-badge shadow-lg">
+                            <span class="icon">@tierConfig.Icon</span> @tierConfig.Label
+                        </span>
+                    </div>
+                    <div class="avatar-container mb-4">
+                        <div class="avatar-halo"></div>
+                        <img src="https://ui-avatars.com/api/?name=@(Model.FullName)&background=random&size=200" 
+                             class="rounded-circle profile-img shadow-lg" alt="Avatar">
+                    </div>
+                    <h2 class="fw-black text-dark mb-1">@Model.FullName</h2>
+                    <p class="text-uppercase tracking-widest small fw-bold opacity-75">Tham gia từ @Model.CreatedAt.ToString("MMMM, yyyy")</p>
+                    <div class="tier-progress-container my-4 px-3">
+                        <div class="d-flex justify-content-between mb-2 small fw-bold">
+                            <span class="text-muted">TIẾN TRÌNH HẠNG</span>
+                            <span class="progress-val">@progress%</span>
+                        </div>
+                        <div class="custom-progress shadow-inner">
+                            <div class="progress-fill" style="width: @progress%;"></div>
+                        </div>
+                    </div>
+                    <div class="stats-glass p-3 mt-4">
+                        <div class="row g-0">
+                            <div class="col-6 border-end border-white border-opacity-25">
+                                <span class="d-block small text-muted text-uppercase">Chi tiêu</span>
+                                <span class="fs-5 fw-bold text-dark">@Model.TotalSpent.ToString("N0") <small class="fs-6">đ</small></span>
+                            </div>
+                            <div class="col-6">
+                                <span class="d-block small text-muted text-uppercase">Đặc quyền</span>
+                                <span class="badge bg-dark text-white rounded-pill px-3">@Model.Tier.ToString()</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="next-requirement mt-4 p-2">
+                        <i class="bi bi-stars me-1 text-warning"></i>
+                        <span class="small italic text-muted">@Model.NextTierRequirement</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-8 col-lg-7">
+            @if (Model.IsFirstLogin)
+            {
+                        <div class="alert alert-warning border-0 shadow-sm mb-4 p-3" style="border-radius: 1.5rem; background: #fff3cd;">
+                            <div class="d-flex">
+                                <i class="bi bi-shield-lock-fill fs-4 me-3 text-warning"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Thiết lập mật khẩu lần đầu</h6>
+                                    <p class="small mb-0 opacity-75">Tài khoản Google của bạn cần đặt mật khẩu riêng để bảo mật tốt hơn.</p>
+                                </div>
+                            </div>
+                        </div>
+            }
+
+            <div class="card border-0 shadow-sm glass-form mb-4" style="border-radius: 2rem;">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <div class="d-flex align-items-center">
+                        <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-4 me-3">
+                            <i class="bi bi-fingerprint fs-3"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 fw-black text-dark">Hồ sơ cá nhân</h4>
+                            <p class="text-muted small mb-0">Quản lý danh tính và tùy chọn bảo mật</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Update" method="post" class="needs-validation">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="UserId" />
+                        <input type="hidden" asp-for="CreatedAt" />
+                        <input type="hidden" asp-for="TotalSpent" />
+                        <input type="hidden" asp-for="Tier" />
+                        <input type="hidden" asp-for="NextTierRequirement" />
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Họ và tên</label>
+                                <div class="input-group-custom">
+                                    <i class="bi bi-person"></i>
+                                    <input asp-for="FullName" class="form-control-custom" required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Email liên lạc</label>
+                                <div class="input-group-custom readonly">
+                                    <i class="bi bi-envelope-at"></i>
+                                    <input asp-for="Email" class="form-control-custom" readonly />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Số điện thoại</label>
+                                <div class="input-group-custom">
+                                    <i class="bi bi-phone"></i>
+                                    <input asp-for="PhoneNumber" class="form-control-custom" required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Số CCCD/Identity Number</label>
+                                <div class="input-group-custom">
+                                    <i class="bi bi-card-heading"></i>
+                                    <input asp-for="IdentityNumber" class="form-control-custom" required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Quốc tịch</label>
+                                <div class="input-group-custom">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <input asp-for="Nationality" class="form-control-custom" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Ngày sinh</label>
+                                <div class="input-group-custom">
+                                    <i class="bi bi-calendar-event"></i>
+                                    <input asp-for="DateOfBirth" type="date" class="form-control-custom" 
+                                           value="@Model.DateOfBirth?.ToString("yyyy-MM-dd")" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-5 pt-4 border-top d-flex justify-content-between align-items-center">
+                            <span class="text-muted small"><i class="bi bi-info-circle me-1"></i> Dữ liệu bảo mật 256-bit</span>
+                            <button type="submit" class="btn btn-dark-modern">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm glass-form p-3" style="border-radius: 1.5rem;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <div class="p-2 bg-dark rounded-3 text-white me-3">
+                            <i class="bi bi-shield-lock fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0">Mật khẩu</h6>
+                            <small class="text-muted">@(Model.IsFirstLogin ? "Thiết lập mật khẩu để bảo vệ tài khoản" : "Thay đổi định kỳ để bảo mật")</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-dark rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                        @(Model.IsFirstLogin ? "Thiết lập ngay" : "Cập nhật")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 2rem;">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="fw-black">@(Model.IsFirstLogin ? "Thiết lập mật khẩu lần đầu" : "Đổi mật khẩu mới")</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form asp-area="" asp-controller="Account" asp-action="ChangePassword" method="post">
+                    @Html.AntiForgeryToken()
+
+                    @if (Model.IsFirstLogin)
+                    {
+                                <input type="hidden" name="currentPassword" value="EXTERNAL_AUTH_DEFAULT" />
+                    }
+                    else
+                    {
+                                <div class="mb-3">
+                                    <label class="form-label-custom">Mật khẩu hiện tại</label>
+                                    <div class="input-group-custom">
+                                        <i class="bi bi-shield-lock"></i>
+                                        <input type="password" name="currentPassword" class="form-control-custom" required />
+                                    </div>
+                                </div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label-custom">Mật khẩu mới</label>
+                        <div class="input-group-custom">
+                            <i class="bi bi-key"></i>
+                            <input type="password" name="newPassword" class="form-control-custom" required />
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label-custom">Xác nhận mật khẩu</label>
+                        <div class="input-group-custom">
+                            <i class="bi bi-check2-circle"></i>
+                            <input type="password" name="confirmPassword" class="form-control-custom" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-dark-modern w-100">Xác nhận thay đổi</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        <script type="text/javascript">
+            $(document).ready(function () {
+                toastr.options = {
+                    "closeButton": true,
+                    "progressBar": true,
+                    "positionClass": "toast-top-right",
+                    "timeOut": "5000"
+                };
+
+                var successMessage = "@Html.Raw(TempData["NotifySuccess"])";
+                var errorMessage = "@Html.Raw(TempData["NotifyError"])";
+
+                if (successMessage && successMessage.trim() !== "") {
+                    Swal.fire({
+                        title: 'Thành công!',
+                        text: successMessage,
+                        icon: 'success',
+                        confirmButtonColor: '#000',
+                        timer: 3000,
+                        timerProgressBar: true,
+                        customClass: {
+                            popup: 'rounded-4'
+                        }
+                    });
+                }
+
+                if (errorMessage && errorMessage.trim() !== "") {
+                    toastr.error(errorMessage, "Thông báo");
+                }
+
+                $('.needs-validation').on('submit', function (event) {
+                    if (!this.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        toastr.warning("Vui lòng điền đầy đủ các trường bắt buộc.");
+                    }
+                    $(this).addClass('was-validated');
+                });
+            });
+        </script>
+
+        <style>
+            #toast-container > .toast-success {
+                background-color: #000 !important;
+                border-radius: 12px !important;
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
+            }
+            #toast-container > .toast-error {
+                background-color: #dc3545 !important;
+                border-radius: 12px !important;
+            }
+            .swal2-popup {
+                border-radius: 2rem !important;
+                font-family: 'Inter', sans-serif !important;
+            }
+
+            :root {
+                --diamond-grad: linear-gradient(135deg, #b8c6db 0%, #f5f7fa 100%);
+                --vip-grad: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                --gold-grad: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            }
+
+            body { background-color: #f0f2f5; font-family: 'Inter', sans-serif; }
+            .fw-black { font-weight: 900; }
+            .tracking-widest { letter-spacing: 0.15em; }
+
+            .tier-diamond { background: var(--diamond-grad); border: 2px solid #fff !important; }
+            .tier-vip { background: var(--vip-grad); color: white; }
+            .tier-gold { background: var(--gold-grad); }
+
+            .shine {
+                position: absolute; top: 0; left: -150%; width: 50%; height: 100%;
+                background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0) 100%);
+                animation: slide 4s infinite; transform: skewX(-25deg);
+            }
+
+            @@keyframes slide { 100% { left: 150%; } }
+            @@keyframes rotate { to { transform: rotate(360deg); } }
+
+            .tier-badge { background: #000; color: #fff; padding: 10px 24px; border-radius: 50px; font-weight: 800; font-size: 0.8rem; }
+            .avatar-halo { position: absolute; top: -10px; left: -10px; right: -10px; bottom: -10px; border: 2px dashed rgba(0,0,0,0.1); border-radius: 50%; animation: rotate 10s linear infinite; }
+            .profile-img { position: relative; z-index: 1; border: 5px solid #fff; }
+            .custom-progress { height: 12px; background: rgba(0,0,0,0.05); border-radius: 10px; overflow: hidden; }
+            .progress-fill { height: 100%; background: #000; border-radius: 10px; }
+            .stats-glass { background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(10px); border-radius: 1.5rem; }
+            .glass-form { background: #fff; border: 1px solid rgba(0,0,0,0.05); }
+            .form-label-custom { font-weight: 700; font-size: 0.75rem; color: #6c757d; text-transform: uppercase; margin-bottom: 0.5rem; display: block; }
+            .input-group-custom { display: flex; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.5rem 1rem; }
+            .input-group-custom i { color: #94a3b8; margin-right: 0.75rem; }
+            .form-control-custom { border: none; background: transparent; width: 100%; outline: none; font-weight: 600; }
+            .btn-dark-modern { background: #000; color: #fff; padding: 12px 35px; border-radius: 12px; font-weight: 700; border: none; }
+            .input-group-custom.readonly { background: #f1f5f9; cursor: not-allowed; }
+
+            body.modal-open .content-body {
+                transform: none !important;
+            }
+            .modal {
+                position: fixed !important;
+                inset: 0;
+                z-index: 9999 !important;
+            }
+
+            .modal-backdrop {
+                z-index: 9998 !important;
+            }
+        </style>
+}

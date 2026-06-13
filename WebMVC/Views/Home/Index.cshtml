@@ -1,0 +1,252 @@
+﻿@model List<Application.DTOs.BannerDto>
+
+@{
+    ViewData["Title"] = "Trang chủ";
+    Layout = "_Layout";
+
+    var hero = Model?.FirstOrDefault();
+}
+
+<section class="hero-section"
+         style="background:url('@(hero?.Image ?? "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80")') center/cover no-repeat;">
+    <div class="container">
+        <div class="hero-box text-white">
+            <h1 class="fw-black display-5">
+                @(hero?.Title ?? "Kỳ nghỉ sang trọng bắt đầu từ đây")
+            </h1>
+
+            <p class="fs-5 mb-4">
+                @(hero?.Subtitle ?? "Đặt phòng khách sạn cao cấp với giá tốt nhất tại Royal Resort")
+            </p>
+
+            <div class="search-box bg-white p-3 rounded-4 shadow">
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <input class="form-control" placeholder="Thành phố / Khách sạn" />
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <a asp-area="Customer" asp-controller="Room" asp-action="Index"
+                           class="btn btn-dark fw-semibold">
+                            Tìm phòng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="why-choose-pro">
+<div class="container">
+<h2 class="text-center fw-black mb-2">Vì sao chọn Royal Resort</h2>
+<p class="text-center text-light opacity-75 mb-5">Nền tảng đặt phòng cao cấp, minh bạch và đáng tin cậy</p>
+
+<div class="row g-4">
+<div class="col-md-6 col-lg-3">
+<div class="why-pro-card reveal">
+<i class="bi bi-star-fill"></i>
+<h6>Khách hàng hài lòng</h6>
+<strong class="counter" data-target="12000">0</strong>
+<p>Lượt đánh giá 5 sao từ khách hàng</p>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-3">
+<div class="why-pro-card reveal">
+<i class="bi bi-building-check"></i>
+<h6>Khách sạn đối tác</h6>
+<strong class="counter" data-target="520">0</strong>
+<p>Khách sạn & resort được kiểm duyệt</p>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-3">
+<div class="why-pro-card reveal">
+<i class="bi bi-shield-lock"></i>
+<h6>Thanh toán an toàn</h6>
+<strong>100%</strong>
+<p>Bảo mật với VNPay, MoMo, ZaloPay</p>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-3">
+<div class="why-pro-card reveal">
+<i class="bi bi-headset"></i>
+<h6>Hỗ trợ 24/7</h6>
+<strong>24/7</strong>
+<p>Đội ngũ CSKH chuyên nghiệp</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+
+<section class="container my-5">
+    <h3 class="fw-bold mb-4">Phòng mới nhất</h3>
+    <div class="row g-4" id="home-room-list">
+        <div class="text-muted">Đang tải dữ liệu...</div>
+    </div>
+</section>
+
+<section class="container my-5 text-center">
+    <h3 class="fw-bold">Royal Resort – Đẳng cấp nghỉ dưỡng</h3>
+    <p class="text-muted mt-2">
+        Trải nghiệm đặt phòng hiện đại, bảo mật và chuyên nghiệp như sản phẩm thương mại
+    </p>
+</section>
+
+<style>
+   .why-choose-pro{padding:100px 0;background:linear-gradient(180deg,#1c2b33,#0f1a20);color:#fff}
+.fw-black{font-weight:900}
+.why-pro-card{background:rgba(255,255,255,.06);border-radius:20px;padding:36px;text-align:center;height:100%;transition:.4s;backdrop-filter:blur(6px)}
+.why-pro-card i{font-size:34px;color:#4dabf7;margin-bottom:16px}
+.why-pro-card h6{font-weight:700;margin-bottom:6px}
+.why-pro-card strong{display:block;font-size:32px;font-weight:900;color:#fff;margin-bottom:6px}
+.why-pro-card p{font-size:14px;color:#cfd8dc;margin:0}
+.why-pro-card:hover{transform:translateY(-10px);box-shadow:0 24px 48px rgba(0,0,0,.4)}
+
+.reveal{opacity:0;transform:translateY(40px);transition:all .8s ease}
+.reveal.active{opacity:1;transform:none}
+
+
+.hero-section {
+    min-height: 480px;
+    display: flex;
+    align-items: center;
+}
+.hero-box {
+    max-width: 720px;
+    background: rgba(0,0,0,.45);
+    padding: 32px;
+    border-radius: 24px;
+}
+.fw-black {
+    font-weight: 900;
+}
+.room-card {
+    transition: all .3s ease;
+}
+.room-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 32px rgba(0,0,0,.15);
+}
+</style>
+
+@section Scripts {
+    <script>
+        const banners = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model));
+        let bannerIndex = 0;
+
+        function applyBanner(banner) {
+            const hero = document.querySelector('.hero-section');
+            const title = document.querySelector('.hero-box h1');
+            const subtitle = document.querySelector('.hero-box p');
+
+            hero.style.backgroundImage =
+                `url('${banner.image ?? "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80"}')`;
+
+            title.innerText = banner.title ?? "Kỳ nghỉ sang trọng bắt đầu từ đây";
+            subtitle.innerText = banner.subtitle ?? "Đặt phòng khách sạn cao cấp với giá tốt nhất tại Royal Resort";
+        }
+
+        if (banners && banners.length > 1) {
+            setInterval(() => {
+                bannerIndex = (bannerIndex + 1) % banners.length;
+                applyBanner(banners[bannerIndex]);
+            }, 3000);
+        }
+
+        fetch('/Customer/Room/Latest')
+            .then(r => r.json())
+            .then(data => {
+                const box = document.getElementById('home-room-list');
+                box.innerHTML = '';
+
+                if (!data || data.length === 0) {
+                    box.innerHTML = '<p class="text-muted">Không có phòng</p>';
+                    return;
+                }
+
+                data.forEach(room => {
+                    box.innerHTML += `
+                    <div class="col-md-4">
+                        <div class="card border-0 rounded-4 h-100 room-card">
+                            <img src="/images/${room.roomImage ?? 'room_default.jpg'}"
+                                 class="card-img-top rounded-top-4"
+                                 style="height:200px;object-fit:cover">
+
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h5 class="fw-bold mb-0">Phòng ${room.roomNumber}</h5>
+                                    <span class="badge bg-light text-primary border">${room.roomType}</span>
+                                </div>
+
+                                <p class="text-muted small mb-2">
+                                    <i class="bi bi-people"></i> ${room.capacity} người
+                                </p>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold text-primary fs-5">
+                                        ${Number(room.price).toLocaleString()} đ
+                                    </span>
+                                    <a href="/Customer/Booking/Create?roomId=${room.id}"
+                                       class="btn btn-outline-dark btn-sm">
+                                        Đặt ngay
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+            })
+            .catch(() => {
+                document.getElementById('home-room-list').innerHTML =
+                    '<p class="text-danger">Không tải được dữ liệu</p>';
+            });
+    </script>
+        <script>
+    const reveals=document.querySelectorAll('.reveal');
+    const counters=document.querySelectorAll('.counter');
+    let counterStarted=false;
+
+    function revealOnScroll(){
+    const trigger=window.innerHeight*0.85;
+    reveals.forEach(r=>{
+    const top=r.getBoundingClientRect().top;
+    if(top<trigger)r.classList.add('active');
+    });
+    }
+
+    function startCounter(){
+    if(counterStarted)return;
+    counterStarted=true;
+    counters.forEach(counter=>{
+    const target=+counter.dataset.target;
+    let count=0;
+    const step=Math.ceil(target/80);
+    const run=setInterval(()=>{
+    count+=step;
+    if(count>=target){counter.innerText=target.toLocaleString();clearInterval(run);}
+    else counter.innerText=count.toLocaleString();
+    },20);
+    });
+    }
+
+    window.addEventListener('scroll',()=>{
+    revealOnScroll();
+    const sec=document.querySelector('.why-choose-pro');
+    if(sec.getBoundingClientRect().top<window.innerHeight*0.8)startCounter();
+    });
+
+    revealOnScroll();
+    </script>
+
+}
+
+}

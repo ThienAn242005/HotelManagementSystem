@@ -1,0 +1,182 @@
+﻿@using Domain.Enums
+@model Application.DTOs.BookingDto
+@{
+    Layout = "_StaffLayout";
+    ViewData["Title"] = "Tạo đặt phòng";
+    var room = ViewBag.Room as Application.DTOs.RoomDto;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-area="Staff" asp-controller="Room" asp-action="Index">Sơ đồ phòng</a></li>
+                    <li class="breadcrumb-item active">Lập đơn đặt phòng</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0"><i class="fa-solid fa-hotel me-2"></i>LẬP ĐƠN ĐẶT PHÒNG</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div asp-validation-summary="All" class="text-danger mb-3 fw-bold"></div>
+
+                    <form asp-action="Create" method="post" id="bookingForm">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <div class="col-md-7">
+                                <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-door-open me-2"></i>Thông tin phòng chọn</h6>
+
+                                <div class="mb-4 p-3 border rounded bg-light">
+                                    <label for="roomSelect" class="form-label fw-bold">Chọn phòng trống</label>
+                                    <select asp-for="RoomId" class="form-select shadow-sm py-2" id="roomSelect">
+                                        @if (ViewBag.Rooms != null)
+                                        {
+                                            foreach (var r in ViewBag.Rooms)
+                                            {
+                                                        <option value="@r.Id" data-price="@r.Price" selected="@(r.Id == room?.Id)">
+                                                            Phòng @r.RoomNumber - @r.RoomType (@r.Price.ToString("N0") đ/đêm)
+                                                        </option>
+                                            }
+                                        }
+                                    </select>
+                                    <input type="hidden" id="roomPrice" value="@room?.Price" />
+                                </div>
+
+                                <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-user-tag me-2"></i>Thông tin khách hàng</h6>
+                                <div class="mb-3">
+                                    <label for="customerSelect" class="form-label fw-bold small">Tìm khách hàng cũ</label>
+                                    <select asp-for="CustomerId" class="form-select shadow-sm py-2" id="customerSelect">
+                                        <option value="0" data-name="" data-phone="" data-email="">-- Khách hàng mới --</option>
+                                        @if (ViewBag.Customers != null)
+                                        {
+                                            foreach (var c in ViewBag.Customers)
+                                            {
+                                                        <option value="@c.Id" data-name="@c.FullName" data-phone="@c.PhoneNumber" data-email="@c.Email">
+                                                    @c.FullName - @c.PhoneNumber
+                                                        </option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+
+                                <div id="customerDetailsSection" class="p-3 border rounded bg-white mb-3 shadow-sm">
+                                    <div class="mb-3">
+                                        <label for="inputName" class="form-label fw-bold small">Họ tên khách</label>
+                                        <input asp-for="CustomerName" class="form-control" id="inputName" required />
+                                        <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="inputPhone" class="form-label fw-bold small">Số điện thoại</label>
+                                            <input asp-for="CustomerPhone" class="form-control" id="inputPhone" required />
+                                            <span asp-validation-for="CustomerPhone" class="text-danger small"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="inputEmail" class="form-label fw-bold small">Email</label>
+                                            <input asp-for="CustomerEmail" class="form-control" id="inputEmail" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h6 class="fw-bold mb-3 text-primary mt-4"><i class="fa-solid fa-calendar-days me-2"></i>Thời gian & Số lượng</h6>
+                                <div class="row p-3 border rounded bg-light">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="checkin" class="form-label small fw-bold">Ngày nhận</label>
+                                        <input asp-for="CheckinDate" id="checkin" type="date" class="form-control" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="checkout" class="form-label small fw-bold">Ngày trả</label>
+                                        <input asp-for="CheckoutDate" id="checkout" type="date" class="form-control" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="numberOfGuest" class="form-label small fw-bold">Số khách</label>
+                                        <input asp-for="NumberOfGuest" id="numberOfGuest" type="number" class="form-control" min="1" value="1" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-5 border-start ps-4">
+                                <div class="sticky-top" style="top: 20px;">
+                                    <h6 class="fw-bold mb-3 text-primary text-center">Chi tiết thanh toán</h6>
+                                    <div class="bg-dark text-white p-4 rounded shadow border">
+                                        <div class="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+                                            <span>Đơn giá/đêm:</span>
+                                            <span id="priceLabel" class="fw-bold text-info">@room?.Price.ToString("N0") đ</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+                                            <span>Số đêm lưu trú:</span>
+                                            <span id="durationLabel" class="fw-bold">1</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between pt-2">
+                                            <span class="fs-5 fw-bold text-warning">TỔNG CỘNG:</span>
+                                            <span id="totalLabel" class="fs-4 fw-bold text-danger">0 đ</span>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-success btn-lg w-100 mt-4 py-3 shadow-lg fw-bold">
+                                        <i class="fa-solid fa-check-double me-2"></i>HOÀN TẤT ĐẶT PHÒNG
+                                    </button>
+                                    <p class="text-muted small mt-3 text-center">Vui lòng kiểm tra kỹ thông tin trước khi xác nhận.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+        <script>
+            $(document).ready(function () {
+                function calculateTotal() {
+                    const price = parseFloat($('#roomPrice').val()) || 0;
+                    const checkin = new Date($('#checkin').val());
+                    const checkout = new Date($('#checkout').val());
+
+                    if (checkout > checkin) {
+                        const diffTime = Math.abs(checkout - checkin);
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                        $('#durationLabel').text(diffDays);
+                        const total = diffDays * price;
+                        $('#totalLabel').text(total.toLocaleString('vi-VN') + ' đ');
+                    } else {
+                        $('#durationLabel').text(0);
+                        $('#totalLabel').text('0 đ');
+                    }
+                }
+
+                $('#roomSelect').on('change', function() {
+                    const price = $(this).find('option:selected').data('price');
+                    $('#roomPrice').val(price);
+                    $('#priceLabel').text(parseFloat(price).toLocaleString('vi-VN') + ' đ');
+                    calculateTotal();
+                });
+
+                $('#customerSelect').on('change', function () {
+                    const selectedOpt = $(this).find('option:selected');
+                    const isExisting = $(this).val() !== "0";
+
+                    $('#inputName').val(selectedOpt.attr('data-name'));
+                    $('#inputPhone').val(selectedOpt.attr('data-phone'));
+                    $('#inputEmail').val(selectedOpt.attr('data-email'));
+
+                    if (isExisting) {
+                        $('#inputName, #inputPhone, #inputEmail').prop('readonly', true).addClass('bg-light');
+                    } else {
+                        $('#inputName, #inputPhone, #inputEmail').prop('readonly', false).removeClass('bg-light');
+                    }
+                });
+
+                $('#checkin, #checkout').on('change', calculateTotal);
+                calculateTotal();
+            });
+        </script>
+}

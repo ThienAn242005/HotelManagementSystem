@@ -1,0 +1,83 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Staff Portal</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body { overflow-x: hidden; background-color: #f8f9fa; }
+        #sidebar-wrapper {
+            min-height: 100vh;
+            width: 250px;
+            position: fixed;
+            transition: all 0.3s;
+            background: #1a237e; 
+        }
+        #page-content-wrapper {
+            width: 100%;
+            padding-left: 250px; 
+        }
+        .sidebar-heading { padding: 1.5rem 1rem; font-size: 1.2rem; color: white; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: bold; }
+        .list-group-item { border: none; padding: 1rem 1.5rem; background: transparent; color: #c5cae9; }
+        .list-group-item:hover { background: rgba(255,255,255,0.1); color: white; }
+        .list-group-item.active { background: #3949ab; color: white; border-radius: 5px; margin: 0 10px; }
+        .navbar-custom { background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+    <div class="d-flex" id="wrapper">
+        <div id="sidebar-wrapper">
+            <div class="sidebar-heading">
+                <i class="fa-solid fa-user-tie me-2"></i>STAFF PORTAL
+            </div>
+            <div class="list-group list-group-flush mt-2">
+                <a asp-area="Staff" asp-controller="Booking" asp-action="Index" class="list-group-item list-group-item-action">
+                    <i class="fa-solid fa-calendar-days me-2"></i> Tiếp nhận đặt phòng
+                </a>
+                <a asp-area="Staff" asp-controller="Room" asp-action="Status" class="list-group-item list-group-item-action">
+                    <i class="fa-solid fa-door-open me-2"></i> Trạng thái phòng
+                </a>
+                <a asp-area="Staff" asp-controller="Customer" asp-action="Index" class="list-group-item list-group-item-action">
+                    <i class="fa-solid fa-address-book me-2"></i> Hồ sơ khách hàng
+                </a>
+                <a asp-area="Staff" asp-controller="Payment" asp-action="Index" class="list-group-item list-group-item-action">
+                    <i class="fa-solid fa-cash-register me-2"></i> Thu ngân & Thanh toán
+                </a>
+                <a asp-area="Staff" asp-controller="Invoice" asp-action="Index" class="list-group-item list-group-item-action">
+                    <i class="fa-solid fa-file-invoice me-2"></i> Danh sách hóa đơn
+                </a>
+
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="mt-auto p-3">
+                    <button type="submit" class="btn btn-outline-light w-100 mt-5">
+                        <i class="fa-solid fa-power-off me-2"></i> Đăng xuất
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="page-content-wrapper">
+            <nav class="navbar navbar-expand-lg navbar-custom p-3 mb-4">
+                <div class="container-fluid">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-primary me-2">Nhân viên</span>
+                        <span class="text-dark">
+                            Trực ca: <strong>@Context.Session.GetString("Username")</strong>
+                        </span>
+                    </div>
+                    <div class="ms-auto text-muted small">
+                        <i class="fa-regular fa-clock me-1"></i> @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                </div>
+            </nav>
+            <div class="container-fluid px-4">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,113 @@
+﻿@model Application.DTOs.UserDto
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập | Royal Resort</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <style>
+        body { background-color: #f0f2f5; font-family: 'Inter', sans-serif; }
+        .login-container { margin-top: 80px; max-width: 420px; }
+        .card { border: none; border-radius: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .fw-black { font-weight: 900; }
+        .form-control-custom { 
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; 
+            padding: 0.75rem 1rem; font-weight: 600; outline: none; transition: all 0.3s;
+        }
+        .form-control-custom:focus { border-color: #000; background: #fff; box-shadow: 0 0 0 4px rgba(0,0,0,0.05); }
+        .btn-dark-modern { 
+            background: #000; color: #fff; padding: 12px; border-radius: 12px; 
+            font-weight: 700; border: none; transition: all 0.3s; 
+        }
+        .btn-dark-modern:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .btn-google {
+            border: 1px solid #e5e7eb;
+            background: #fff;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        .btn-google:hover {
+            background: #f9fafb;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container d-flex justify-content-center">
+    <div class="login-container w-100">
+        <div class="card p-4 p-md-5">
+            <div class="text-center mb-5">
+                <div class="p-3 bg-dark d-inline-block rounded-4 text-white mb-3">
+                    <i class="bi bi-building-fill-check fs-2"></i>
+                </div>
+                <h3 class="fw-black text-dark">WELCOME BACK</h3>
+                <p class="text-muted small">Hệ thống quản lý Royal Resort</p>
+            </div>
+
+            <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Tên đăng nhập</label>
+                    <input name="username" class="form-control form-control-custom" placeholder="Username của bạn" required />
+                </div>
+
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Mật khẩu</label>
+                        <a asp-action="ForgotPassword" class="small text-decoration-none text-dark fw-bold">Quên mật khẩu?</a>
+                    </div>
+                    <input name="password"
+                           type="password"
+                           class="form-control form-control-custom @(ViewData.ModelState["password"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                           placeholder="••••••••"
+                           required />
+
+                        @Html.ValidationMessage("password", "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="mb-4 form-check">
+                    <input type="checkbox" class="form-check-input" id="remember">
+                    <label class="form-check-label small text-muted" for="remember">Ghi nhớ đăng nhập</label>
+                </div>
+
+                <button type="submit" class="btn btn-dark-modern w-100 mb-4">ĐĂNG NHẬP</button>
+
+                <div class="text-center mb-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <hr class="flex-grow-1">
+                        <span class="small text-muted">HOẶC</span>
+                        <hr class="flex-grow-1">
+                    </div>
+                </div>
+            </form>
+
+            <form asp-action="ExternalLogin" method="get">
+                <input type="hidden" name="provider" value="Google" />
+                <button type="submit" class="btn btn-google w-100 mb-4">
+                    <i class="bi bi-google fs-5 text-danger"></i>
+                    Đăng nhập với Google
+                </button>
+            </form>
+
+            <div class="text-center">
+                <span class="small text-muted">Chưa có tài khoản?</span>
+                <a asp-action="Register" class="small text-decoration-none text-dark fw-black ms-1">ĐĂNG KÝ NGAY</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

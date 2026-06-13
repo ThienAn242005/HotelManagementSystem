@@ -1,0 +1,90 @@
+﻿@model Application.DTOs.BookingDto
+
+@{
+    ViewData["Title"] = "Cập nhật đơn đặt phòng";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-warning py-3">
+                    <h5 class="mb-0 text-dark"><i class="fas fa-edit me-2"></i>Cập nhật đơn đặt phòng: #BK-@Model.Id</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="CustomerId" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Khách hàng</label>
+                                <input class="form-control bg-light" value="@Model.CustomerName" readonly />
+                                <small class="text-muted text-italic">Không thể thay đổi khách hàng</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Status" class="form-label fw-bold">Trạng thái đơn hàng</label>
+                                <select asp-for="Status" class="form-select border-warning">
+                                    <option value="0">Chờ nhận phòng (Pending)</option>
+                                    <option value="1">Đã nhận phòng (Check-in)</option>
+                                    <option value="2">Đã trả phòng (Check-out)</option>
+                                    <option value="3">Đã hủy (Cancelled)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">Đổi sang phòng khác</label>
+                                <select asp-for="RoomId" class="form-select" asp-items="ViewBag.Rooms">
+                                    <option value="">-- Chọn lại phòng nếu cần --</option>
+                                </select>
+                                <span asp-validation-for="RoomId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="CheckinDate" class="form-label fw-bold">Ngày nhận phòng</label>
+                                <input asp-for="CheckinDate" type="date" class="form-control" />
+                                <span asp-validation-for="CheckinDate" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CheckoutDate" class="form-label fw-bold">Ngày trả phòng</label>
+                                <input asp-for="CheckoutDate" type="date" class="form-control" />
+                                <span asp-validation-for="CheckoutDate" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NumberOfGuest" class="form-label fw-bold">Số lượng khách</label>
+                            <input asp-for="NumberOfGuest" type="number" class="form-control" min="1" />
+                            <span asp-validation-for="NumberOfGuest" class="text-danger"></span>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                                <i class="fas fa-undo me-1"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-warning px-5 fw-bold text-dark">
+                                <i class="fas fa-sync-alt me-1"></i> Cập nhật ngay
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

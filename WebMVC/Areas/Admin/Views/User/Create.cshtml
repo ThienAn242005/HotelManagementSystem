@@ -1,0 +1,23 @@
+﻿@model Application.DTOs.UserDto
+
+<div class="container" style="max-width: 600px;">
+    <h2>Thêm người dùng mới</h2>
+    <form asp-action="Create">
+        <div class="mb-3">
+            <label class="form-label">Tên đăng nhập</label>
+            <input asp-for="Username" class="form-control" placeholder="Nhập username..." />
+            <span asp-validation-for="Username" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input asp-for="Email" type="email" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Quyền hạn</label>
+            <select asp-for="Role" asp-items="ViewBag.Roles" class="form-select"></select>
+        </div>
+        <div class="alert alert-info">Mật khẩu mặc định sẽ là: <strong>Default@123</strong></div>
+        <button type="submit" class="btn btn-primary">Lưu lại</button>
+        <a asp-action="Index" class="btn btn-link">Quay lại</a>
+    </form>
+</div>

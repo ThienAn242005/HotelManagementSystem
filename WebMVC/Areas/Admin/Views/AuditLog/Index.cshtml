@@ -1,0 +1,120 @@
+﻿@using X.PagedList
+@model IPagedList<Domain.Entity.AuditLog>
+
+<h3 class="mb-4">Audit Logs</h3>
+
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-2">
+        <label class="form-label">User</label>
+        <input name="username" class="form-control" placeholder="Username" />
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label">Entity</label>
+        <select name="entity" class="form-select">
+            <option value="">All</option>
+            <option value="Auth">Auth</option>
+            <option value="User">User</option>
+            <option value="Booking">Booking</option>
+            <option value="Invoice">Invoice</option>
+            <option value="Room">Room</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label">Action</label>
+        <select name="action" class="form-select">
+            <option value="">All</option>
+            <option value="LoginSuccess">LoginSuccess</option>
+            <option value="LoginFail">LoginFail</option>
+            <option value="Logout">Logout</option>
+            <option value="OTPRequest">OTPRequest</option>
+            <option value="OTPVerifyFail">OTPVerifyFail</option>
+            <option value="PasswordChanged">PasswordChanged</option>
+            <option value="Added">Added</option>
+            <option value="Updated">Updated</option>
+            <option value="Deleted">Deleted</option>
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <button class="btn btn-dark w-100">
+            <i class="fa-solid fa-filter me-1"></i> Filter
+        </button>
+    </div>
+
+    <div class="col-md-3 text-end">
+        <a asp-action="ExportExcel"
+           class="btn btn-success w-100">
+            <i class="fa-solid fa-file-excel me-1"></i> Export Excel
+        </a>
+    </div>
+</form>
+
+<table class="table table-bordered table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Time</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Entity</th>
+            <th>IP</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var log in Model)
+        {
+            var actionStyle = log.Action switch
+            {
+                "LoginSuccess" => ("success", "fa-circle-check"),
+                "LoginFail" => ("danger", "fa-circle-xmark"),
+                "OTPVerifyFail" => ("danger", "fa-ban"),
+                "OTPRequest" => ("primary", "fa-envelope"),
+                "Logout" => ("secondary", "fa-right-from-bracket"),
+                "PasswordChanged" => ("warning", "fa-key"),
+                "Added" => ("success", "fa-plus"),
+                "Updated" => ("warning", "fa-pen"),
+                "Deleted" => ("danger", "fa-trash"),
+                _ => ("dark", "fa-circle-info")
+            };
+
+            var entityStyle = log.EntityName switch
+            {
+                "Auth" => "info",
+                "User" => "warning",
+                _ => "secondary"
+            };
+
+                <tr>
+                    <td>@log.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+
+                    <td><b>@log.Username</b></td>
+
+                    <td>
+                        <span class="badge bg-@actionStyle.Item1">
+                            <i class="fa-solid @actionStyle.Item2 me-1"></i>
+                        @log.Action
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="badge bg-@entityStyle">
+                        @log.EntityName
+                        </span>
+                    </td>
+
+                    <td>@log.IpAddress</td>
+
+                    <td>
+                        <a asp-action="Detail"
+                           asp-route-id="@log.Id"
+                           class="btn btn-sm btn-outline-dark">
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+        }
+    </tbody>
+</table>
+<partial name="_Pagination" model="Model" />

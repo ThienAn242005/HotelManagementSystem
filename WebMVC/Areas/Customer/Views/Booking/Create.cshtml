@@ -1,0 +1,122 @@
+﻿@model Application.DTOs.BookingDto
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "Xác nhận đặt phòng";
+}
+
+<section class="booking-hero"
+         style="background:url('https://images.unsplash.com/photo-1501117716987-c8e1ecb210ad?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;">
+    <div class="container">
+        <div class="booking-hero-box text-white">
+            <h2 class="fw-black mb-2">Xác nhận đặt phòng</h2>
+            <p class="mb-0 opacity-75">Hoàn tất thông tin để bắt đầu kỳ nghỉ sang trọng</p>
+        </div>
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="card border-0 shadow-lg rounded-4 mx-auto" style="max-width: 520px;">
+        <div class="card-body p-4 p-md-5">
+
+            <div class="text-center mb-4">
+                <span class="badge bg-dark rounded-pill px-3 py-2 mb-2">Phòng</span>
+                <h4 class="fw-black">@Model.RoomNumber</h4>
+            </div>
+
+            <form asp-action="Create" method="post">
+                <input type="hidden" asp-for="RoomId" />
+                <input type="hidden" asp-for="RoomNumber" />
+                <input type="hidden" asp-for="TotalAmount" id="totalAmount" />
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Ngày nhận phòng</label>
+                    <input type="date"
+                           asp-for="CheckinDate"
+                           class="form-control form-control-lg rounded-3"
+                           min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                           id="checkin" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Ngày trả phòng</label>
+                    <input type="date"
+                           asp-for="CheckoutDate"
+                           class="form-control form-control-lg rounded-3"
+                           id="checkout" />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Số lượng khách</label>
+                    <input type="number"
+                           asp-for="NumberOfGuest"
+                           class="form-control form-control-lg rounded-3"
+                           min="1" />
+                </div>
+
+                <div class="total-box text-center mb-4">
+                    <span class="small text-muted text-uppercase d-block">Tổng tiền dự kiến</span>
+                    <strong class="fs-3 fw-black text-dark" id="totalAmountDisplay">
+                        @Model.TotalAmount.ToString("N0") đ
+                    </strong>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-dark btn-lg rounded-3 fw-bold">
+                        XÁC NHẬN ĐẶT PHÒNG
+                    </button>
+                    <a asp-area="Customer"
+                       asp-controller="Room"
+                       asp-action="Index"
+                       class="btn btn-link text-muted">
+                        Hủy và quay lại
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<style>
+.booking-hero {
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+}
+.booking-hero-box {
+    max-width: 560px;
+    background: rgba(0,0,0,.45);
+    padding: 28px 32px;
+    border-radius: 24px;
+}
+.fw-black {
+    font-weight: 900;
+}
+.total-box {
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: 16px;
+}
+</style>
+
+@section Scripts {
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const checkin = document.getElementById("checkin");
+        const checkout = document.getElementById("checkout");
+
+        if (checkin && checkout) {
+            checkin.addEventListener("change", function () {
+                let d = new Date(this.value);
+                d.setDate(d.getDate() + 1);
+                const minCheckout = d.toISOString().split("T")[0];
+                checkout.min = minCheckout;
+
+                if (!checkout.value || checkout.value <= this.value) {
+                    checkout.value = minCheckout;
+                }
+            });
+        }
+    });
+    </script>
+}

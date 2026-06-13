@@ -1,0 +1,30 @@
+﻿@model Application.DTOs.PaymentDto
+
+<div class="container mt-4">
+    <div class="card shadow col-md-6 mx-auto">
+        <div class="card-header bg-warning">
+            <h5 class="mb-0">Cập nhật thông tin giao dịch #@Model.Id</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="InvoiceId" />
+
+                <div class="mb-3">
+                    <label class="form-label">Mã giao dịch (Reference ID)</label>
+                    <input asp-for="TransactionId" class="form-control" placeholder="Nhập mã từ VNPay hoặc Ngân hàng..." />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-check-label">Trạng thái giao dịch</label>
+                    <select asp-for="IsSuccess" class="form-select">
+                        <option value="true">Thành công</option>
+                        <option value="false">Thất bại/Hủy</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Cập nhật</button>
+            </form>
+        </div>
+    </div>
+</div>

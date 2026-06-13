@@ -1,0 +1,29 @@
+﻿@model IEnumerable<Application.DTOs.UserDto>
+
+<div class="container-fluid">
+    <h2>Thùng rác - Người dùng đã khóa</h2>
+    <table class="table border">
+        <thead class="table-dark">
+            <tr>
+                <th>Username</th>
+                <th>Quyền</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                    <tr>
+                        <td>@item.Username</td>
+                        <td>@item.Role</td>
+                        <td>
+                            <form asp-action="Restore" asp-route-id="@item.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Khôi phục</button>
+                            </form>
+                        </td>
+                    </tr>
+            }
+        </tbody>
+    </table>
+    <a asp-action="Index" class="btn btn-link">Quay lại danh sách chính</a>
+</div>

@@ -1,0 +1,81 @@
+﻿@model IEnumerable<Application.DTOs.RoomDto>
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "Danh sách phòng";
+}
+
+<div class="container my-5">
+    <h2 class="text-center mb-4">Tìm Phòng Ưng Ý</h2>
+    <div class="row mb-5 justify-content-center">
+        <div class="col-md-10">
+            <form method="get" class="card p-4 shadow-sm border-0 bg-light">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-uppercase">Loại phòng</label>
+                        <select name="roomType" class="form-select">
+                            <option value="">-- Tất cả loại phòng --</option>
+                            @foreach (var type in Enum.GetValues(typeof(Domain.Enums.RoomType)))
+                            {
+                                    <option value="@type">@type</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold text-uppercase">Khoảng giá tối đa</label>
+                        <select name="maxPrice" class="form-select">
+                            <option value="">-- Chọn mức giá --</option>
+                            <option value="300000">Dưới 300.000 đ</option>
+                            <option value="500000">Dưới 500.000 đ</option>
+                            <option value="700000">Dưới 700.000 đ</option>
+                            <option value="1000000">Dưới 1.000.000 đ</option>
+                            <option value="2000000">Dưới 2.000.000 đ</option>
+                            <option value="5000000">Dưới 5.000.000 đ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="fa-solid fa-magnifying-glass me-2"></i>Tìm kiếm
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var room in Model)
+        {
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm border-0 hover-shadow transition">
+                        <div class="position-relative">
+                            <img src="~/images/@(string.IsNullOrEmpty(room.RoomImage) ? "room_default.jpg" : room.RoomImage)" 
+                                 class="card-img-top" alt="Phòng @room.RoomNumber" style="height: 200px; object-fit: cover;">
+                        </div>
+
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="card-title mb-0">Phòng @room.RoomNumber</h5>
+                                <span class="badge bg-light text-primary border border-primary">@room.RoomType</span>
+                            </div>
+                            <p class="text-muted small mb-3"><i class="fa-solid fa-users me-1"></i>Sức chứa: @room.Capacity người</p>
+                            <h4 class="text-danger fw-bold">@room.Price.ToString("N0") đ <small class="text-muted" style="font-size: 0.6em;">/đêm</small></h4>
+                        </div>
+
+                        <div class="card-footer bg-white border-0 pb-3">
+                            <div class="d-grid gap-2">
+                                <a asp-area="Customer" asp-controller="Booking" asp-action="Create" asp-route-roomId="@room.Id" class="btn btn-primary">
+                                    <i class="fa-solid fa-calendar-check me-2"></i>Đặt phòng ngay
+                                </a>
+                                <a asp-action="Details" asp-route-id="@room.Id" class="btn btn-outline-secondary btn-sm">Xem chi tiết</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        }
+    </div>
+</div>
+
+<style>
+    .hover-shadow:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
+    .transition { transition: all 0.3s ease; }
+</style>

@@ -1,0 +1,37 @@
+﻿@model IEnumerable<Application.DTOs.ServiceDto>
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4 text-danger">Thùng rác Dịch vụ</h1>
+    <div class="mb-4">
+        <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Tên dịch vụ</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                            <tr>
+                                <td>@item.ServiceName</td>
+                                <td>
+                                    <form asp-action="Restore" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-info">Khôi phục</button>
+                                    </form>
+                                    <form asp-action="HardDelete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa vĩnh viễn không thể khôi phục?')">
+                                        <button type="submit" class="btn btn-sm btn-dark">Xóa vĩnh viễn</button>
+                                    </form>
+                                </td>
+                            </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

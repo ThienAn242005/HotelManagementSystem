@@ -1,0 +1,35 @@
+﻿@model IEnumerable<Application.DTOs.CustomerDto>
+
+<div class="container mt-4">
+    <div class="alert alert-secondary d-flex justify-content-between align-items-center">
+        <h4 class="mb-0 text-dark"><i class="fas fa-trash-alt me-2"></i>Thùng rác Khách hàng</h4>
+        <a asp-action="Index" class="btn btn-sm btn-dark">Quay lại danh sách</a>
+    </div>
+
+    <table class="table table-striped mt-3 shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Tên khách hàng</th>
+                <th>Số CCCD</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                    <tr>
+                        <td>@item.FullName</td>
+                        <td>@item.IdentityNumber</td>
+                        <td class="text-end">
+                            <form asp-action="Restore" asp-route-id="@item.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Khôi phục</button>
+                            </form>
+                            <form asp-action="HardDelete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa vĩnh viễn khách này?')">
+                                <button type="submit" class="btn btn-sm btn-dark">Xóa hẳn</button>
+                            </form>
+                        </td>
+                    </tr>
+            }
+        </tbody>
+    </table>
+</div>

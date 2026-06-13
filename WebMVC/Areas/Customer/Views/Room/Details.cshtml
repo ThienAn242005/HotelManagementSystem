@@ -1,0 +1,75 @@
+﻿@model Application.DTOs.RoomDto
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "Chi tiết phòng " + Model.RoomNumber;
+}
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm overflow-hidden">
+               <div class="col-md-7">
+    <div class="card border-0 shadow-sm overflow-hidden">
+        <img src="~/images/@(string.IsNullOrEmpty(Model.RoomImage) ? "room_default.jpg" : Model.RoomImage)" 
+             class="img-fluid w-100" 
+             alt="Phòng @Model.RoomNumber" 
+             style="object-fit: cover; height: 450px;">
+    </div>
+</div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="ps-md-4">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-action="Index">Danh sách phòng</a></li>
+                        <li class="breadcrumb-item active">Chi tiết</li>
+                    </ol>
+                </nav>
+
+                <h1 class="display-5 fw-bold mb-3">Phòng @Model.RoomNumber</h1>
+
+                <div class="d-flex align-items-center mb-4">
+                    <span class="badge bg-primary fs-6 me-2">@Model.RoomType</span>
+                    <span class="text-muted"><i class="fa-solid fa-users me-1"></i>Sức chứa: @Model.Capacity người</span>
+                </div>
+
+                <h2 class="text-danger fw-bold mb-4">@Model.Price.ToString("N0") đ <small class="text-muted fs-6">/ đêm</small></h2>
+
+                <div class="card bg-light border-0 mb-4">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Tiện nghi có sẵn:</h5>
+                        <ul class="list-unstyled row g-2">
+                            <li class="col-6"><i class="fa-solid fa-wifi me-2 text-success"></i>Wifi miễn phí</li>
+                            <li class="col-6"><i class="fa-solid fa-snowflake me-2 text-info"></i>Điều hòa</li>
+                            <li class="col-6"><i class="fa-solid fa-tv me-2 text-warning"></i>Tivi thông minh</li>
+                            <li class="col-6"><i class="fa-solid fa-bath me-2 text-primary"></i>Bồn tắm</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a asp-area="Customer" asp-controller="Booking" asp-action="Create" asp-route-roomId="@Model.Id" 
+                       class="btn btn-dark btn-lg py-3 fw-bold shadow-sm border-0 transition">
+                        Đặt Phòng Ngay
+                    </a>
+                    <a asp-action="Index" class="btn btn-outline-secondary py-2">Quay lại danh sách</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5 pt-5 border-top">
+        <h3 class="fw-bold mb-4">Mô tả chi tiết</h3>
+        <p class="text-muted lh-lg">
+            Phòng @Model.RoomNumber được thiết kế theo phong cách hiện đại, mang lại không gian thoải mái và sang trọng. 
+            Với đầy đủ tiện nghi tiêu chuẩn quốc tế, đây là lựa chọn tuyệt vời cho kỳ nghỉ của bạn.
+        </p>
+    </div>
+</div>
+
+<style>
+    .transition { transition: transform 0.2s; }
+    .transition:hover { transform: scale(1.02); }
+</style>

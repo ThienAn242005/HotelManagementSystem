@@ -1,0 +1,68 @@
+﻿@model IEnumerable<Application.DTOs.StaffDto>
+
+<h2>Danh sách nhân viên</h2>
+
+<div class="row mb-3">
+    <div class="col-md-8">
+        <form asp-action="Index" method="get" class="form-inline">
+            <input type="text" name="Keyword" class="form-control mr-2" placeholder="Tên hoặc mã nhân viên..." />
+            <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            <a asp-action="Index" class="btn btn-secondary ml-2">Đặt lại</a>
+        </form>
+    </div>
+    <div class="col-md-4 text-right">
+        <a asp-action="Trash" class="btn btn-danger">Thùng rác</a>
+        <a asp-action="Create" class="btn btn-success">Thêm nhân viên mới</a>
+    </div>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã NV</th>
+            <th>Họ và Tên</th>
+            <th>Số điện thoại</th>
+            <th>Email</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            int index = 1;
+            foreach (var staff in Model)
+            {
+                        <tr>
+                            <td>@index</td>
+                            <td>@staff.StaffCode</td>
+                            <td>@staff.FullName</td>
+                            <td>@staff.PhoneNumber</td>
+                            <td>@staff.Email</td>
+                            <td>@(staff.IsActive ? "Đang làm việc" : "Tạm nghỉ")</td>
+                            <td>
+                                <div class="d-flex">
+                                    <a asp-action="Edit" asp-route-id="@staff.Id" class="btn btn-sm btn-warning mr-2">Sửa</a>
+
+                                    <form asp-action="SoftDelete" asp-route-id="@staff.Id" method="post" onsubmit="return confirm('Ẩn nhân viên này?')">
+                                        <button type="submit" class="btn btn-sm btn-secondary mr-2">Ẩn</button>
+                                    </form>
+
+                                    <form asp-action="HardDelete" asp-route-id="@staff.Id" method="post" onsubmit="return confirm('Xóa vĩnh viễn nhân viên này?')">
+                                        <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                index++;
+            }
+        }
+        else
+        {
+                <tr>
+                    <td colspan="7" class="text-center">Không tìm thấy nhân viên nào</td>
+                </tr>
+        }
+    </tbody>
+</table>

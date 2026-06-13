@@ -1,0 +1,58 @@
+﻿@model IEnumerable<Application.DTOs.ServiceDto>
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "Gọi dịch vụ";
+    int bookingId = ViewBag.BookingId;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fa-solid fa-bell me-2"></i>Danh sách dịch vụ khả dụng</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tên dịch vụ</th>
+                                    <th>Giá</th>
+                                    <th style="width: 200px;">Số lượng</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td><strong>@item.ServiceName</strong></td>
+                                        <td class="text-primary">@item.Price.ToString("N0") đ</td>
+                                        <form asp-action="AddToBooking" method="post">
+                                            <input type="hidden" name="bookingId" value="@bookingId" />
+                                            <input type="hidden" name="serviceId" value="@item.Id" />
+                                            <td>
+                                                <input type="number" name="quantity" value="1" min="1" class="form-control form-control-sm" />
+                                            </td>
+                                            <td>
+                                                <button type="submit" class="btn btn-sm btn-success w-100">
+                                                    <i class="fa-solid fa-cart-plus me-1"></i>Thêm
+                                                </button>
+                                            </td>
+                                        </form>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer bg-white text-end">
+                    <a asp-controller="MyBooking" asp-action="Details" asp-route-id="@bookingId" class="btn btn-outline-secondary">
+                        Quay lại chi tiết
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

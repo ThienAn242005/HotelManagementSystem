@@ -1,0 +1,48 @@
+﻿@model List<Application.DTOs.BannerDto>
+@using Domain.Enums
+
+<h2>Quản lý Banner</h2>
+
+<a asp-action="Create" class="btn btn-primary mb-3">+ Thêm Banner</a>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Tiêu đề</th>
+            <th>Vị trí</th>
+            <th>Trạng thái</th>
+            <th width="220">Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Title</td>
+                <td>@item.Position</td>
+                <td>
+                    @if (item.IsActive)
+                    {
+                            <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                            <span class="badge bg-secondary">Inactive</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Sửa</a>
+
+                    <form asp-action="ToggleStatus" asp-route-id="@item.Id" method="post" style="display:inline">
+                        <button class="btn btn-sm btn-info">Ẩn/Hiện</button>
+                    </form>
+
+                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline"
+                          onsubmit="return confirm('Xóa banner này?')">
+                        <button class="btn btn-sm btn-danger">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

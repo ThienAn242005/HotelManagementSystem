@@ -1,0 +1,38 @@
+﻿[
+  {
+    "Code": "VN",
+    "Name": "Vietnam",
+    "DialCode": "+84",
+    "Flag": "🇻🇳"
+  },
+  {
+    "Code": "US",
+    "Name": "United States",
+    "DialCode": "+1",
+    "Flag": "🇺🇸"
+  },
+  {
+    "Code": "JP",
+    "Name": "Japan",
+    "DialCode": "+81",
+    "Flag": "🇯🇵"
+  },
+  {
+    "Code": "KR",
+    "Name": "South Korea",
+    "DialCode": "+82",
+    "Flag": "🇰🇷"
+  },
+  {
+    "Code": "FR",
+    "Name": "France",
+    "DialCode": "+33",
+    "Flag": "🇫🇷"
+  },
+  {
+    "Code": "DE",
+    "Name": "Germany",
+    "DialCode": "+49",
+    "Flag": "🇩🇪"
+  }
+]

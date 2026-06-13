@@ -1,0 +1,87 @@
+﻿@using Newtonsoft.Json
+@model IEnumerable<Application.DTOs.BookingDto>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Bảng Điều Khiển Admin";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark">Hệ Thống Quản Trị Khách Sạn</h2>
+
+        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="btn btn-outline-danger shadow-sm">
+                <i class="fas fa-sign-out-alt"></i> Đăng xuất (@Context.Session.GetString("Username"))
+            </button>
+        </form>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white mb-4 border-0 shadow">
+                <div class="card-body">
+                    <div class="small text-uppercase fw-bold opacity-75">Doanh Thu</div>
+                    <h3 class="mt-2">@string.Format("{0:N0} ₫", ViewBag.TotalRevenue)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-xl-8">
+            <div class="card mb-4 shadow border-0">
+                <div class="card-header bg-white py-3">
+                    <i class="fas fa-chart-bar me-1 text-primary"></i>
+                    <strong>Thống Kê Doanh Thu Theo Tháng (@DateTime.Now.Year)</strong>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart" width="100%" height="40"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const ctx = document.getElementById('revenueChart');
+
+             
+                const rawData = @Html.Raw(JsonConvert.SerializeObject(ViewBag.RevenueData));
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'],
+                        datasets: [{
+                            label: 'Doanh thu (VNĐ)',
+                            data: rawData,
+                            backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1,
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value.toLocaleString('vi-VN') + ' ₫';
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            });
+        </script>
+}
